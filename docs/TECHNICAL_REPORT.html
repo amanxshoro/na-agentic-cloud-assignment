@@ -754,5 +754,60 @@ psycopg.errors.InsufficientPrivilege: permission denied for table notes
   <div class="footer">System and Network Administration · Assignment: Cloud Infrastructure Setup for an Agentic AI System and Its Network · Aman, 2K23-IT-26</div>
 </section>
 
+<!-- ================= APPENDIX A: REPOSITORY LINK FILE ================= -->
+<section class="page">
+  <h2 id="sA">Appendix A — GitHub Repository Link (submission file)</h2>
+  <p>The submission portal accepts a single file, so this report doubles as the
+  required <i>"file containing the GitHub repository link"</i>. The text below is
+  reproduced verbatim from <code>SUBMISSION/GITHUB_REPOSITORY_LINK.txt</code>,
+  which is also committed inside the repository itself. Per the instructions,
+  the code is <b>not</b> submitted as a ZIP — only this repository link is shared.</p>
+
+  <pre>GITHUB REPOSITORY LINK
+======================
+
+Assignment : Cloud Infrastructure Setup for an Agentic AI System and Its Network
+Course     : System and Network Administration (SNA) - BSIT Part IV
+Student    : Aman, Roll No. 2K23-IT-26
+
+
+Repository URL: https://github.com/amanxshoro/na-agentic-cloud-assignment
+
+
+HOW THE CODE WAS PUBLISHED
+--------------------------
+1. Repository created on GitHub as a PUBLIC repository (no ZIP file used,
+   as required by the instructor - only the repository link is shared).
+2. All source code, infrastructure (Terraform), deployment scripts, tests,
+   technical report and screenshots were committed and pushed with git:
+
+     git init
+     git add -A
+     git commit -m "SNA assignment: cloud infrastructure setup for an agentic AI system and its network"
+     git branch -M main
+     git remote add origin https://github.com/amanxshoro/na-agentic-cloud-assignment.git
+     git push -u origin main
+
+3. No secrets are committed: .env is git-ignored, .env.example contains
+   empty placeholders, and all database/cloud passwords exist only on the
+   server (environment variables, chmod 600).
+
+Contents of the repository
+--------------------------
+  app/          Agentic AI application (FastAPI, 6 tools, LLM + offline planner)
+  database/     PostgreSQL schema + least-privilege role setup (Task 5)
+  infra/        Terraform: VPC, subnets, security groups, Ubuntu VM (Tasks 1-2)
+  deploy/       cloud-init, nginx, systemd, ufw, SSH hardening, backup (Task 6)
+  scripts/      server setup, monitoring, smoke test, evidence generators
+  tests/        17 automated tests (all passing)
+  docs/         Technical report (PDF), screenshots, raw test evidence
+  SUBMISSION/   The GITHUB_REPOSITORY_LINK.txt file</pre>
+
+  <p style="margin-top:6mm;"><b>Repository:</b>
+  <a href="https://github.com/amanxshoro/na-agentic-cloud-assignment">https://github.com/amanxshoro/na-agentic-cloud-assignment</a></p>
+
+  <div class="footer">System and Network Administration · Assignment: Cloud Infrastructure Setup for an Agentic AI System and Its Network · Aman, 2K23-IT-26</div>
+</section>
+
 </body>
 </html>
