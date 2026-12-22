@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>Backup &amp; Recovery Evidence (Task 6)</title>
+<style>
+  body { font-family: Consolas, 'Courier New', monospace; background:#0f172a; color:#d7e2f5;
+         margin:0; padding:24px 28px; }
+  h1 { font-family:'Segoe UI',Arial,sans-serif; font-size:19px; color:#58a6ff; margin:0 0 4px; }
+  .sub { font-family:'Segoe UI',Arial,sans-serif; color:#8b949e; font-size:13px; margin-bottom:16px; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px;
+         font-size:12.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word;
+         margin:0; }
+  .badge { display:inline-block; background:#238636; color:#fff; font-size:11px;
+            border-radius:4px; padding:2px 8px; margin-left:8px; font-family:'Segoe UI',Arial,sans-serif; }
+</style></head>
+<body>
+  <h1>Backup &amp; Recovery Evidence (Task 6)<span class="badge">VERIFIED OUTPUT</span></h1>
+  <div class="sub">Least-privilege proof, backup, simulated data loss, successful restore</div>
+  <pre>﻿== BACKUP &amp; RECOVERY DEMONSTRATION (Task 6) ==
+
+-- Phase A: application role (agentic_app) attempts destructive operation --
+psycopg.errors.InsufficientPrivilege: permission denied for table notes
+   -&gt; Confirms least privilege: SELECT/INSERT/UPDATE only, DELETE denied by PostgreSQL.
+
+-- Phase B: backup runs with the postgres superuser (as backup.sh: sudo -u postgres pg_dump) --
+[backup] wrote C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment\deploy\backup\local_backup.sql: 11 row(s) across 4 tables
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                1
+-- SIMULATED DATA LOSS: deleting all notes rows --
+[wipe] SIMULATED DATA LOSS: deleted 1 row(s) from notes
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                0
+-- RECOVERY: restore from backup file --
+[restore] replayed 11 INSERT statement(s) from C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment\deploy\backup\local_backup.sql
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                1
+
+== RESULT: backup taken -&gt; data deleted -&gt; restored -&gt; counts recovered ==</pre>
+</body></html>

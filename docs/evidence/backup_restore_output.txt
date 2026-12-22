@@ -1,0 +1,29 @@
+﻿== BACKUP & RECOVERY DEMONSTRATION (Task 6) ==
+
+-- Phase A: application role (agentic_app) attempts destructive operation --
+psycopg.errors.InsufficientPrivilege: permission denied for table notes
+   -> Confirms least privilege: SELECT/INSERT/UPDATE only, DELETE denied by PostgreSQL.
+
+-- Phase B: backup runs with the postgres superuser (as backup.sh: sudo -u postgres pg_dump) --
+[backup] wrote C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment\deploy\backup\local_backup.sql: 11 row(s) across 4 tables
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                1
+-- SIMULATED DATA LOSS: deleting all notes rows --
+[wipe] SIMULATED DATA LOSS: deleted 1 row(s) from notes
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                0
+-- RECOVERY: restore from backup file --
+[restore] replayed 11 INSERT statement(s) from C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment\deploy\backup\local_backup.sql
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                1
+
+== RESULT: backup taken -> data deleted -> restored -> counts recovered ==

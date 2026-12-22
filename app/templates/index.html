@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agentic AI System – SNA Assignment</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">🤖</span>
+      <div>
+        <h1>Agentic AI System</h1>
+        <p>Cloud Infrastructure Assignment · System &amp; Network Administration</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge {{ 'ok' if config.llm_api_key == 'set' else 'warn' }}">
+        LLM: {{ 'API connected' if config.llm_api_key == 'set' else 'offline fallback' }}
+      </span>
+      <span class="badge {{ 'ok' if 'not set' not in config.postgres_password else 'warn' }}">
+        PostgreSQL
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <section class="chat-panel">
+      <div id="chat" class="chat">
+        <div class="msg bot">
+          <div class="meta">Agent · ready</div>
+          <div class="body">Give me an instruction and I will plan tool steps to execute it.
+            I can calculate, tell the date/time, convert units, count words and store notes in PostgreSQL.</div>
+        </div>
+      </div>
+
+      <div class="examples">
+        {% for ex in examples %}
+        <button class="chip" onclick="prefill(this)">{{ ex }}</button>
+        {% endfor %}
+      </div>
+
+      <form id="ask" class="ask">
+        <input id="instruction" type="text" autocomplete="off"
+               placeholder="e.g. Calculate 15*37+4 and save the result as math_result" required>
+        <button type="submit" id="send">Run Agent</button>
+      </form>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h2>Configuration <span class="dot"></span></h2>
+        <ul>
+          <li><b>App</b> {{ config.app }}</li>
+          <li><b>LLM model</b> {{ config.llm_model }}</li>
+          <li><b>LLM endpoint</b> {{ config.llm_base_url }}</li>
+          <li><b>Database</b> {{ config.postgres }}</li>
+          <li><b>Max steps</b> {{ config.agent_max_steps }}</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Recent requests (PostgreSQL)</h2>
+        <div id="history" class="history">loading…</div>
+        <button class="refresh" onclick="loadHistory()">↻ refresh</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    BSIT Part IV · System and Network Administration · Assignment: Cloud Infrastructure
+    Setup for an Agentic AI System and Its Network
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

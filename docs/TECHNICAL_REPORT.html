@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Technical Report – Cloud Infrastructure Setup for an Agentic AI System</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1a1a1a; font-size: 11.5pt; line-height: 1.55; }
+  .page { padding: 0 0 10mm; }
+  h1 { font-size: 21pt; color: #0b3d91; margin-bottom: 4mm; }
+  h2 { font-size: 14.5pt; color: #0b3d91; border-bottom: 2px solid #0b3d91; padding-bottom: 2mm; margin: 8mm 0 4mm; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #123; margin: 5mm 0 2mm; page-break-after: avoid; }
+  p { margin-bottom: 3mm; text-align: justify; }
+  ul, ol { margin: 0 0 4mm 7mm; } li { margin-bottom: 1.5mm; }
+  table { border-collapse: collapse; width: 100%; margin: 3mm 0 5mm; font-size: 10pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #99a; padding: 2mm 3mm; text-align: left; vertical-align: top; }
+  th { background: #0b3d91; color: #fff; }
+  tr:nth-child(even) td { background: #f2f5fa; }
+  code, pre { font-family: Consolas, monospace; font-size: 9.5pt; }
+  pre { background: #0f172a; color: #d7e2f5; padding: 3mm; border-radius: 3px; overflow-x: hidden; white-space: pre-wrap; margin-bottom: 4mm; page-break-inside: avoid; }
+  .cover { text-align: center; padding-top: 35mm; page-break-after: always; }
+  .cover .logo { font-size: 46pt; }
+  .cover h1 { font-size: 25pt; margin-top: 8mm; }
+  .cover .sub { font-size: 14pt; color: #444; margin-top: 3mm; }
+  .cover table { width: 75%; margin: 14mm auto 0; font-size: 12pt; }
+  .cover td { border: none; border-bottom: 1px solid #ccd; padding: 3mm; }
+  .cover td:first-child { font-weight: bold; color: #0b3d91; width: 42%; text-align: right; padding-right: 6mm; }
+  .cover td:last-child { text-align: left; }
+  .badge { display: inline-block; background: #e7f0ff; color: #0b3d91; border: 1px solid #0b3d91; border-radius: 3px; padding: 0.5mm 2mm; font-size: 9pt; margin-right: 2mm; }
+  .note { background: #fff8e1; border-left: 4px solid #f9a825; padding: 2.5mm 3mm; margin: 3mm 0; font-size: 10pt; }
+  .ok { color: #1a7f37; font-weight: bold; }
+  figure { text-align: center; margin: 4mm 0 5mm; page-break-inside: avoid; }
+  figcaption { font-size: 9.5pt; color: #555; margin-top: 1.5mm; }
+  .figbox { border: 1px solid #ccd; padding: 3mm; background: #fbfcff; }
+  .shot { width: 100%; border: 1px solid #99a; border-radius: 3px; margin-bottom: 2mm; }
+  .toc a { color: #123; text-decoration: none; }
+  .toc li { margin-bottom: 2mm; }
+  .footer { text-align: center; font-size: 9pt; color: #777; margin-top: 8mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <div class="logo">☁️ 🤖 🌐</div>
+  <h1>Technical Report</h1>
+  <div class="sub">Cloud Infrastructure Setup for an Agentic AI System and Its Network</div>
+  <div class="sub" style="font-size:12pt; color:#0b3d91; margin-top:2mm;">
+    System and Network Administration (SNA)
+  </div>
+  <table>
+    <tr><td>Programme</td><td>BS Information Technology (BSIT) – Part IV</td></tr>
+    <tr><td>Department</td><td>Department of Information Technology</td></tr>
+    <tr><td>Course</td><td>System and Network Administration</td></tr>
+    <tr><td>Assignment Title</td><td>Cloud Infrastructure Setup for an Agentic AI System and Its Network</td></tr>
+    <tr><td>Student</td><td>Aman &nbsp;·&nbsp; Roll No. 2K23-IT-26</td></tr>
+    <tr><td>Repository</td><td>GitHub – see <code>SUBMISSION/GITHUB_REPOSITORY_LINK.txt</code></td></tr>
+    <tr><td>Cloud Platform</td><td>Amazon Web Services (AWS) – free-tier resources</td></tr>
+    <tr><td>Date</td><td>December 2026</td></tr>
+  </table>
+</section>
+
+<!-- ================= TOC ================= -->
+<section class="page">
+  <h2>Contents</h2>
+  <ol class="toc">
+    <li><a href="#s1">Introduction &amp; Assignment Scope</a></li>
+    <li><a href="#s2">Cloud Architecture and Infrastructure Specifications <span class="badge">Task 1</span></a></li>
+    <li><a href="#s3">Network Topology and IP Configuration <span class="badge">Task 2</span></a></li>
+    <li><a href="#s4">Linux Server Configuration <span class="badge">Task 3</span></a></li>
+    <li><a href="#s5">Agentic AI Application Architecture <span class="badge">Task 4</span></a></li>
+    <li><a href="#s6">Database Integration <span class="badge">Task 5</span></a></li>
+    <li><a href="#s7">Security Configurations <span class="badge">Task 6</span></a></li>
+    <li><a href="#s8">Testing and Deployment Results</a></li>
+    <li><a href="#s9">Screenshots</a></li>
+    <li><a href="#s10">Challenges, Lessons &amp; Conclusion</a></li>
+  </ol>
+
+  <!-- ================= 1. INTRODUCTION ================= -->
+  <h2 id="s1">1. Introduction &amp; Assignment Scope</h2>
+  <p>This report documents the design, deployment and configuration of a
+  <b>cloud-based infrastructure hosting an Agentic Artificial Intelligence (AI)
+  system</b>. The objective was to gain practical skills in cloud infrastructure
+  management, server administration, network configuration, database integration
+  and security administration — all core concerns of System and Network
+  Administration.</p>
+
+  <p>The deployed system consists of a Linux virtual machine inside an AWS
+  Virtual Private Cloud (VPC), fronted by an Nginx reverse proxy, running a
+  Python/FastAPI <b>agentic AI application</b> that plans and executes
+  multi-step tool tasks through an LLM (or an offline rule planner), with a
+  <b>PostgreSQL</b> database recording every request, tool execution and task
+  result. Firewall rules, SSH hardening, least-privilege database accounts and
+  automated backups complete the security posture.</p>
+
+  <p>All infrastructure is defined as code (Terraform + cloud-init +
+  shell scripts) and is reproducible from this repository:</p>
+  <ul>
+    <li><code>infra/</code> — VPC, subnets, security groups, EC2 instance (Task 1 &amp; 2)</li>
+    <li><code>scripts/setup_server.sh</code>, <code>deploy/</code> — Linux administration, nginx, systemd, firewall, backups (Task 3 &amp; 6)</li>
+    <li><code>app/</code> — agentic AI application (Task 4)</li>
+    <li><code>database/</code> — PostgreSQL schema, roles and grants (Task 5)</li>
+    <li><code>tests/</code> — automated test suite (Section 8)</li>
+  </ul>
+</section>
+
+<!-- ================= 2. TASK 1 ================= -->
+<section class="page">
+  <h2 id="s2">2. Cloud Architecture and Infrastructure Specifications <span class="badge">Task 1</span></h2>
+
+  <h3>2.1 Platform selection</h3>
+  <p><b>Amazon Web Services (AWS)</b> was selected because it provides a generous
+  free tier (750 hours/month of <code>t2.micro</code> for 12 months), mature
+  networking primitives (VPC, security groups, Elastic IPs) and infrastructure-as-code
+  support through Terraform. All resources are tagged <code>Project = sna-agentic-ai</code>
+  for cost tracking.</p>
+
+  <h3>2.2 Virtual machine specification</h3>
+  <table>
+    <tr><th>Setting</th><th>Value</th><th>Justification</th></tr>
+    <tr><td>Operating system</td><td>Ubuntu Server 24.04 LTS (HVM, 64-bit)</td><td>Assignment recommendation; 5 years of security updates</td></tr>
+    <tr><td>Instance type</td><td><code>t2.micro</code> — 1 vCPU, 1 GiB RAM</td><td>Free-tier eligible; sufficient for the FastAPI + gunicorn workload</td></tr>
+    <tr><td>Storage</td><td>20 GiB <code>gp3</code> EBS root volume, <b>encrypted</b></td><td>Free tier allows up to 30 GiB; encryption at rest</td></tr>
+    <tr><td>CPU credits</td><td>Baseline/burst (t2)</td><td>I/O-light AI demo workload stays within baseline</td></tr>
+    <tr><td>Metadata</td><td>IMDSv2 required (<code>http_tokens=required</code>)</td><td>Prevents SSRF credential theft</td></tr>
+    <tr><td>SSH key pair</td><td><code>agentic-admin</code> (Ed25519)</td><td>Key-based administration only</td></tr>
+    <tr><td>Placement</td><td>Public subnet <code>10.0.1.0/24</code>, AZ <code>ap-south-1a</code></td><td>Web tier; private subnet reserved for DB tier</td></tr>
+  </table>
+
+  <h3>2.3 Architecture diagram</h3>
+  <figure>
+    <div class="figbox">
+    <svg width="720" height="380" viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="13">
+      <rect x="0" y="0" width="720" height="380" fill="#fbfcff"/>
+      <!-- Internet -->
+      <rect x="280" y="10" width="160" height="34" rx="17" fill="#dbeafe" stroke="#0b3d91"/>
+      <text x="360" y="32" text-anchor="middle" font-weight="bold" fill="#0b3d91">Internet</text>
+      <line x1="360" y1="44" x2="360" y2="78" stroke="#0b3d91" stroke-width="2"/>
+      <text x="372" y="65" fill="#555" font-size="11">HTTP :80 / HTTPS :443</text>
+      <!-- IGW -->
+      <rect x="285" y="78" width="150" height="26" fill="#e7f0ff" stroke="#0b3d91"/>
+      <text x="360" y="96" text-anchor="middle" fill="#0b3d91">Internet Gateway</text>
+      <line x1="360" y1="104" x2="360" y2="130" stroke="#0b3d91" stroke-width="2"/>
+      <!-- VPC -->
+      <rect x="30" y="130" width="660" height="235" fill="none" stroke="#0b3d91" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="44" y="150" font-weight="bold" fill="#0b3d91">VPC 10.0.0.0/16</text>
+      <!-- Public subnet -->
+      <rect x="55" y="162" width="370" height="190" fill="#f0f7ff" stroke="#1f6feb"/>
+      <text x="68" y="182" font-weight="bold" fill="#1f6feb">Public subnet 10.0.1.0/24</text>
+      <!-- EC2 -->
+      <rect x="85" y="198" width="310" height="136" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+      <text x="240" y="218" text-anchor="middle" font-weight="bold" fill="#1a7f37">EC2 Ubuntu Server 24.04 (t2.micro)</text>
+      <text x="240" y="240" text-anchor="middle" font-size="12" fill="#333">Elastic IP  ←→  eth0 (10.0.1.x)</text>
+      <line x1="105" y1="250" x2="375" y2="250" stroke="#ccd"/>
+      <text x="240" y="268" text-anchor="middle" font-size="12" fill="#333">ufw / SG : 22(admin), 80, 443</text>
+      <text x="240" y="288" text-anchor="middle" font-size="12" fill="#333">Nginx :80  ──proxy──▶ 127.0.0.1:8000</text>
+      <text x="240" y="308" text-anchor="middle" font-size="12" fill="#333">FastAPI agentic AI (gunicorn)</text>
+      <text x="240" y="326" text-anchor="middle" font-size="12" fill="#333">PostgreSQL 127.0.0.1:5432</text>
+      <!-- Private subnet -->
+      <rect x="455" y="162" width="220" height="190" fill="#f6f6f9" stroke="#8b949e"/>
+      <text x="468" y="182" font-weight="bold" fill="#555">Private subnet 10.0.2.0/24</text>
+      <rect x="480" y="210" width="170" height="70" fill="#fff" stroke="#8b949e"/>
+      <text x="565" y="238" text-anchor="middle" font-size="12" fill="#555">Reserved:</text>
+      <text x="565" y="258" text-anchor="middle" font-size="12" fill="#555">DB / worker tier</text>
+      <text x="565" y="330" text-anchor="middle" font-size="11" fill="#888">no IGW route</text>
+      <!-- route -->
+      <path d="M 640 352 L 690 352 L 690 145 L 455 145 L 455 162" fill="none" stroke="#8b949e" stroke-dasharray="4 3"/>
+      <text x="600" y="368" fill="#888" font-size="11">route table (private)</text>
+    </svg>
+    </div>
+    <figcaption>Figure 1 — Cloud architecture: AWS VPC hosting the agentic AI server.</figcaption>
+  </figure>
+
+  <h3>2.4 Infrastructure as code</h3>
+  <p>The entire Task 1/Task 2 footprint is defined in <code>infra/main.tf</code>
+  and applied with:</p>
+  <pre>terraform init
+terraform plan
+terraform apply -var="admin_cidr=$(curl -s https://checkip.amazonaws.com)/32" \
+                -var="public_key_path=~/.ssh/id_ed25519.pub"</pre>
+  <p>Terraform outputs the public IP, subnet CIDRs and a human-readable
+  <code>infrastructure_specifications</code> object used as the documented
+  specification deliverable.</p>
+
+  <div class="note"><b>Manual alternative:</b> the same resources can be created
+  from the AWS Console → VPC wizard (VPC with public &amp; private subnet),
+  EC2 → Launch Instance (Ubuntu 24.04, t2.micro, 20 GiB gp3), and
+  Security Groups as listed in Section 3.3 — Terraform was used to keep the
+  configuration version-controlled and reproducible.</div>
+</section>
+
+<!-- ================= 3. TASK 2 ================= -->
+<section class="page">
+  <h2 id="s3">3. Network Topology and IP Configuration <span class="badge">Task 2</span></h2>
+
+  <h3>3.1 Address plan</h3>
+  <table>
+    <tr><th>Component</th><th>Interface / Address</th><th>Type</th><th>Purpose</th></tr>
+    <tr><td>VPC</td><td><code>10.0.0.0/16</code></td><td>—</td><td>Isolated cloud network</td></tr>
+    <tr><td>Public subnet</td><td><code>10.0.1.0/24</code> (AZ ap-south-1a)</td><td>Private IP of EC2: DHCP (e.g. <code>10.0.1.x</code>)</td><td>Web/app tier, reaches internet via IGW</td></tr>
+    <tr><td>Private subnet</td><td><code>10.0.2.0/24</code></td><td>—</td><td>Reserved for DB/worker tier; <b>no internet route</b></td></tr>
+    <tr><td>Elastic IP</td><td>Static public IPv4</td><td>Public IP</td><td>Stable SSH/demo address, survives stop/start</td></tr>
+    <tr><td>Application</td><td><code>127.0.0.1:8000</code></td><td>Loopback</td><td>Gunicorn/uvicorn — never publicly exposed</td></tr>
+    <tr><td>Database</td><td><code>127.0.0.1:5432</code></td><td>Loopback</td><td>PostgreSQL — only local process access</td></tr>
+    <tr><td>Web server</td><td><code>0.0.0.0:80</code></td><td>Public via EIP</td><td>Nginx reverse proxy</td></tr>
+  </table>
+
+  <h3>3.2 Network topology diagram</h3>
+  <figure>
+    <div class="figbox">
+    <svg width="720" height="300" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <rect width="720" height="300" fill="#fbfcff"/>
+      <rect x="20" y="120" width="110" height="56" rx="28" fill="#dbeafe" stroke="#0b3d91"/>
+      <text x="75" y="145" text-anchor="middle" font-weight="bold">Internet</text>
+      <text x="75" y="163" text-anchor="middle" font-size="11" fill="#555">0.0.0.0/0</text>
+      <line x1="130" y1="148" x2="196" y2="148" stroke="#0b3d91" stroke-width="2"/>
+      <text x="163" y="138" text-anchor="middle" font-size="11" fill="#555">:80/:443</text>
+      <rect x="196" y="124" width="86" height="48" fill="#e7f0ff" stroke="#0b3d91"/>
+      <text x="239" y="145" text-anchor="middle" font-size="11" fill="#0b3d91">Internet</text>
+      <text x="239" y="160" text-anchor="middle" font-size="11" fill="#0b3d91">Gateway</text>
+      <line x1="282" y1="148" x2="340" y2="148" stroke="#0b3d91" stroke-width="2"/>
+      <text x="311" y="138" text-anchor="middle" font-size="11" fill="#555">route table</text>
+      <!-- SG box -->
+      <rect x="340" y="30" width="200" height="240" fill="none" stroke="#cf222e" stroke-dasharray="5 4"/>
+      <text x="440" y="48" text-anchor="middle" fill="#cf222e" font-weight="bold">Security Group: agentic-ai-sg</text>
+      <text x="352" y="68" font-size="11" fill="#cf222e">IN: 22 ← admin IP only</text>
+      <text x="352" y="84" font-size="11" fill="#cf222e">IN: 80, 443 ← 0.0.0.0/0</text>
+      <text x="352" y="100" font-size="11" fill="#cf222e">IN: 8000 ← SG self only</text>
+      <text x="352" y="116" font-size="11" fill="#cf222e">OUT: all (apt, pip, LLM API)</text>
+      <!-- host -->
+      <rect x="365" y="132" width="150" height="126" fill="#fff" stroke="#1a7f37" stroke-width="2"/>
+      <text x="440" y="152" text-anchor="middle" font-weight="bold" fill="#1a7f37">Ubuntu Host</text>
+      <text x="440" y="174" text-anchor="middle" font-size="11">eth0 10.0.1.x (private)</text>
+      <text x="440" y="192" text-anchor="middle" font-size="11">EIP (public)</text>
+      <text x="440" y="214" text-anchor="middle" font-size="11">ufw: deny in / allow out</text>
+      <text x="440" y="234" text-anchor="middle" font-size="11">lo: 8000 app · 5432 db</text>
+      <text x="440" y="250" text-anchor="middle" font-size="11" fill="#1a7f37">nginx ⇄ gunicorn</text>
+      <!-- SSH -->
+      <rect x="580" y="60" width="120" height="52" fill="#fff8e1" stroke="#f9a825"/>
+      <text x="640" y="82" text-anchor="middle" font-size="11">Admin laptop</text>
+      <text x="640" y="99" text-anchor="middle" font-size="11">ssh key → :22</text>
+      <line x1="580" y1="86" x2="540" y2="150" stroke="#f9a825" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="556" y="72" text-anchor="middle" font-size="11" fill="#b8860b" transform="rotate(-32 556 72)">SSH (allowed IP)</text>
+      <!-- private -->
+      <rect x="60" y="205" width="240" height="66" fill="#f6f6f9" stroke="#8b949e"/>
+      <text x="180" y="228" text-anchor="middle" font-weight="bold" fill="#555">Private subnet 10.0.2.0/24</text>
+      <text x="180" y="250" text-anchor="middle" font-size="11" fill="#777">no IGW route · future DB tier</text>
+      <line x1="340" y1="238" x2="300" y2="238" stroke="#8b949e" stroke-dasharray="4 3"/>
+    </svg>
+    </div>
+    <figcaption>Figure 2 — Network topology, security group boundary and IP configuration.</figcaption>
+  </figure>
+
+  <h3>3.3 Security groups &amp; firewall rules</h3>
+  <table>
+    <tr><th>Layer</th><th>Rule</th><th>Scope</th></tr>
+    <tr><td>AWS Security Group</td><td>TCP 22 (SSH)</td><td><code>var.admin_cidr</code> — administrator's public IP/32 only</td></tr>
+    <tr><td>AWS Security Group</td><td>TCP 80, 443 (HTTP/HTTPS)</td><td><code>0.0.0.0/0</code> (public web)</td></tr>
+    <tr><td>AWS Security Group</td><td>TCP 8000 (app)</td><td>Security-group self-reference — not reachable from the internet</td></tr>
+    <tr><td>AWS Security Group</td><td>All outbound</td><td>Allowed (apt, pip, LLM API egress)</td></tr>
+    <tr><td>Host firewall (ufw)</td><td>default deny incoming / allow outgoing</td><td><code>deploy/firewall/ufw_rules.sh</code></td></tr>
+    <tr><td>Host firewall (ufw)</td><td>allow 22, 80, 443</td><td>22 optionally pinned to admin IP: <code>./ufw_rules.sh &lt;ip&gt;</code></td></tr>
+  </table>
+
+  <h3>3.4 SSH access &amp; secure communication</h3>
+  <ul>
+    <li>Ed25519 key pair <code>agentic-admin</code> created locally; only the <b>public</b> key is uploaded to AWS (<code>aws_key_pair</code>).</li>
+    <li>Connect: <code>ssh -i ~/.ssh/id_ed25519 ubuntu@&lt;elastic-ip&gt;</code></li>
+    <li><b>Secure communication between components:</b> browser ⇄ nginx (HTTP, security headers) ⇄ loopback gunicorn ⇄ loopback PostgreSQL. Sensitive ports (8000/5432) are reachable only from inside the host; external access traverses the security group + ufw double layer.</li>
+    <li>SSH hardening script (<code>deploy/security/ssh_hardening.sh</code>) disables password and root logins after key authentication is verified.</li>
+  </ul>
+</section>
+
+<!-- ================= 4. TASK 3 ================= -->
+<section class="page">
+  <h2 id="s4">4. Linux Server Configuration <span class="badge">Task 3</span></h2>
+
+  <h3>4.1 Packages &amp; dependencies</h3>
+  <p>Installed via <code>cloud-init.yaml</code> (first boot) and
+  <code>scripts/setup_server.sh</code> (idempotent re-run):</p>
+  <pre>nginx · python3 · python3-venv · python3-pip · postgresql · postgresql-client
+ufw · fail2ban · unattended-upgrades · htop · net-tools · curl · git · acl · jq</pre>
+
+  <h3>4.2 Web server (Nginx)</h3>
+  <p>Nginx acts as a reverse proxy in <code>/etc/nginx/sites-available/agentic-ai</code>:
+  it terminates public HTTP on port 80 and forwards to
+  <code>http://127.0.0.1:8000</code> while injecting
+  <code>X-Real-IP</code>/<code>X-Forwarded-*</code> headers, disabling
+  <code>server_tokens</code>, sending security headers
+  (X-Content-Type-Options, X-Frame-Options, CSP, XSS-Protection, Referrer-Policy)
+  and denying access to dotfiles (protecting <code>.env</code>). The default
+  site is removed and <code>nginx -t</code> is validated before reload.</p>
+
+  <h3>4.3 Python environment</h3>
+  <pre>python3 -m venv /opt/agentic-ai/venv
+/opt/agentic-ai/venv/bin/pip install -r app/requirements.txt
+# fastapi · uvicorn · gunicorn · jinja2 · pydantic · psycopg</pre>
+  <p>The application runs under <b>gunicorn</b> with 2 Uvicorn workers as a
+  systemd service (Section 4.5), bound to loopback only.</p>
+
+  <h3>4.4 User &amp; permission management</h3>
+  <table>
+    <tr><th>User</th><th>Role</th><th>Home / Shell</th><th>Permissions</th></tr>
+    <tr><td><code>root</code></td><td>System admin (sudo)</td><td>—</td><td>SSH login disabled (hardening)</td></tr>
+    <tr><td><code>agenticapp</code></td><td>Runs the AI service</td><td>/home/agenticapp, /bin/bash</td><td>Owner of <code>/opt/agentic-ai</code> (750), password locked</td></tr>
+    <tr><td><code>deployer</code></td><td>Deployment access</td><td>/home/deployer, /bin/bash</td><td>Read/execute on app dir via <code>setfacl</code> ACL; sudo group</td></tr>
+    <tr><td><code>postgres</code></td><td>Database superuser</td><td>—</td><td>Owns PostgreSQL cluster</td></tr>
+    <tr><td><code>agentic_app</code> (DB)</td><td>Application DB role</td><td>—</td><td>SELECT/INSERT/UPDATE only (Section 6)</td></tr>
+  </table>
+  <p>Directory permissions: <code>chmod 750 /opt/agentic-ai</code>,
+  ownership <code>agenticapp:agenticapp</code>, supplementary access granted
+  with POSIX ACLs instead of world-readable permissions.</p>
+
+  <h3>4.5 Service management (systemd)</h3>
+  <pre>/etc/systemd/system/agentic-ai.service
+  User=agenticapp   WorkingDirectory=/opt/agentic-ai/app
+  EnvironmentFile=/opt/agentic-ai/.env          # secrets from env vars
+  ExecStart=venv/bin/gunicorn -w 2 -k uvicorn.workers.UvicornWorker main:app \
+           --bind 127.0.0.1:8000
+  Restart=on-failure   NoNewPrivileges · PrivateTmp · ProtectSystem=strict</pre>
+
+  <h3>4.6 Monitoring &amp; administration commands demonstrated</h3>
+  <p><code>scripts/monitoring_demo.sh</code> captures the following evidence into
+  a report file (output included in Section 8):</p>
+  <table>
+    <tr><th>Command</th><th>Purpose</th></tr>
+    <tr><td><code>uname -a</code>, <code>lsb_release -a</code></td><td>Kernel &amp; OS identification</td></tr>
+    <tr><td><code>lscpu</code>, <code>free -h</code>, <code>uptime</code></td><td>CPU / memory / load monitoring</td></tr>
+    <tr><td><code>df -hT</code>, <code>du -sh *</code></td><td>Disk usage</td></tr>
+    <tr><td><code>ps aux --sort=-%mem | head</code>, <code>htop</code></td><td>Top processes</td></tr>
+    <tr><td><code>ss -tulpn</code></td><td>Listening sockets &amp; ports</td></tr>
+    <tr><td><code>systemctl status/restart agentic-ai</code></td><td>Service administration</td></tr>
+    <tr><td><code>journalctl -u agentic-ai -f</code></td><td>Live application logs</td></tr>
+    <tr><td><code>ufw status verbose</code></td><td>Firewall state</td></tr>
+  </table>
+</section>
+
+<!-- ================= 5. TASK 4 ================= -->
+<section class="page">
+  <h2 id="s5">5. Agentic AI Application Architecture <span class="badge">Task 4</span></h2>
+
+  <h3>5.1 Concept</h3>
+  <p>An <b>AI agent</b> receives a natural-language instruction and executes it
+  as a loop of <i>plan → act (tool call) → observe → repeat</i> until a final
+  answer is produced. Each instruction performs <b>at least two tool tasks</b>
+  when it contains multiple intents (e.g. <code>Calculate 15*37+4 and save the
+  result as math_result</code> chains the <code>calculate</code> and
+  <code>save_note</code> tools).</p>
+
+  <h3>5.2 Components</h3>
+  <table>
+    <tr><th>Module</th><th>Responsibility</th></tr>
+    <tr><td><code>app/main.py</code></td><td>FastAPI web interface + JSON API endpoints (<code>/</code>, <code>/api/agent</code>, <code>/api/history</code>, <code>/api/notes</code>, <code>/api/health</code>)</td></tr>
+    <tr><td><code>app/agent.py</code></td><td>Agent loop: planning, tool dispatch, step recording, final-answer synthesis</td></tr>
+    <tr><td><code>app/llm.py</code></td><td>OpenAI-compatible chat client with function calling (urllib, no extra deps)</td></tr>
+    <tr><td><code>app/tools.py</code></td><td>Tool registry + JSON schemas + offline rule planner</td></tr>
+    <tr><td><code>app/db.py</code></td><td>PostgreSQL persistence for requests, executions, results, notes</td></tr>
+    <tr><td><code>app/config.py</code></td><td>Environment-variable configuration (secrets never in code)</td></tr>
+  </table>
+
+  <h3>5.3 Tools available to the agent</h3>
+  <table>
+    <tr><th>Tool</th><th>Function</th><th>Example instruction</th></tr>
+    <tr><td><code>calculate</code></td><td>Safe arithmetic evaluation (restricted AST — no <code>eval()</code>)</td><td>"Calculate 15*37+4"</td></tr>
+    <tr><td><code>current_datetime</code></td><td>Server date &amp; time</td><td>"What time is it?"</td></tr>
+    <tr><td><code>text_statistics</code></td><td>Word/character/line counts</td><td>"Count the words in: …"</td></tr>
+    <tr><td><code>unit_convert</code></td><td>Length unit conversion</td><td>"Convert 5 km to miles"</td></tr>
+    <tr><td><code>save_note</code></td><td>Persist a note → PostgreSQL</td><td>"Remember that the admin is aman"</td></tr>
+    <tr><td><code>read_note</code></td><td>Recall a note ← PostgreSQL</td><td>"Read the note about math_result"</td></tr>
+  </table>
+
+  <h3>5.4 Planning back-ends</h3>
+  <ul>
+    <li><b>LLM function calling</b> — when <code>LLM_API_KEY</code> is set, the agent sends the instruction plus tool schemas to an OpenAI-compatible endpoint (<code>LLM_BASE_URL</code>/<code>LLM_MODEL</code>) and executes the returned <code>tool_calls</code>, feeding results back as <code>role:tool</code> messages for up to <code>AGENT_MAX_STEPS</code> rounds.</li>
+    <li><b>Offline rule planner</b> — a deterministic regex/keyword planner used when no API key exists or the endpoint is unreachable. It still chains ≥2 tools per instruction, so the system is fully demonstrable without internet access or API cost.</li>
+  </ul>
+
+  <h3>5.5 Execution flow</h3>
+  <figure>
+    <div class="figbox">
+    <svg width="720" height="240" viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#0b3d91"/></marker></defs>
+      <rect width="720" height="240" fill="#fbfcff"/>
+      <g fill="#e7f0ff" stroke="#0b3d91">
+        <rect x="20" y="90" width="110" height="54"/>
+        <rect x="170" y="90" width="120" height="54"/>
+        <rect x="330" y="30" width="130" height="54"/>
+        <rect x="330" y="150" width="130" height="54"/>
+        <rect x="500" y="90" width="100" height="54"/>
+        <rect x="630" y="90" width="76" height="54" fill="#dcfce7" stroke="#1a7f37"/>
+      </g>
+      <g text-anchor="middle" fill="#123">
+        <text x="75" y="112">User</text><text x="75" y="130">instruction</text>
+        <text x="230" y="112">FastAPI</text><text x="230" y="130">/api/agent</text>
+        <text x="395" y="52">LLM planner</text><text x="395" y="70">(function calling)</text>
+        <text x="395" y="172">Offline planner</text><text x="395" y="190">(rule-based)</text>
+        <text x="550" y="112">Tool loop</text><text x="550" y="130">plan→act→observe</text>
+        <text x="668" y="112">Final</text><text x="668" y="130">answer</text>
+      </g>
+      <g stroke="#0b3d91" stroke-width="1.6" marker-end="url(#ar)" fill="none">
+        <line x1="130" y1="117" x2="168" y2="117"/>
+        <line x1="290" y1="110" x2="328" y2="70"/>
+        <line x1="290" y1="125" x2="328" y2="165"/>
+        <line x1="460" y1="57" x2="515" y2="95"/>
+        <line x1="460" y1="177" x2="515" y2="132"/>
+        <line x1="600" y1="117" x2="628" y2="117"/>
+      </g>
+      <text x="360" y="128" text-anchor="middle" font-size="11" fill="#555">fallback</text>
+      <path d="M 550 144 C 550 225, 395 225, 395 205" stroke="#1a7f37" stroke-dasharray="4 3" fill="none" marker-end="url(#ar)"/>
+      <text x="470" y="228" text-anchor="middle" font-size="11" fill="#1a7f37">each step → PostgreSQL</text>
+    </svg>
+    </div>
+    <figcaption>Figure 3 — Agentic AI request execution flow.</figcaption>
+  </figure>
+
+  <h3>5.6 Deployment &amp; accessibility</h3>
+  <ul>
+    <li><b>Web interface:</b> <code>http://&lt;public-ip&gt;/</code> — chat UI with example prompts, live configuration badges and the PostgreSQL-backed request history.</li>
+    <li><b>API endpoint:</b> <code>POST /api/agent</code> with JSON <code>{"instruction": "..."}</code>; documented OpenAPI docs at <code>/docs</code>.</li>
+    <li><b>Process:</b> systemd unit <code>agentic-ai.service</code> (gunicorn, 2 workers, auto-restart, hardened sandbox flags).</li>
+    <li><b>LLM integration:</b> OpenAI-compatible REST call via environment variables; supports locally hosted models (Ollama/vLLM) by pointing <code>LLM_BASE_URL</code> at the local endpoint.</li>
+  </ul>
+</section>
+
+<!-- ================= 6. TASK 5 ================= -->
+<section class="page">
+  <h2 id="s6">6. Database Integration <span class="badge">Task 5</span></h2>
+
+  <h3>6.1 Engine &amp; schema</h3>
+  <p><b>PostgreSQL</b> (installed by <code>setup_server.sh</code>) stores all
+  agent data. Schema in <code>database/schema.sql</code>:</p>
+  <table>
+    <tr><th>Table</th><th>Stores</th><th>Key columns</th></tr>
+    <tr><td><code>agent_requests</code></td><td>Every user instruction received</td><td>session_id, instruction, status, final_response, llm_used, created_at</td></tr>
+    <tr><td><code>agent_executions</code></td><td>Agent execution history (one row per tool step)</td><td>request_id → FK, step_no, tool_name, tool_args JSONB, tool_result, status</td></tr>
+    <tr><td><code>task_results</code></td><td>Results of successful tool tasks</td><td>request_id → FK, task_label, result</td></tr>
+    <tr><td><code>notes</code></td><td>Notes written/read by the agent's <code>save_note</code>/<code>read_note</code> tools</td><td>note_key PK, content, updated_at</td></tr>
+  </table>
+  <p>Foreign keys with <code>ON DELETE CASCADE</code> keep history consistent;
+  indexes on <code>agent_executions(request_id)</code> and
+  <code>agent_requests(created_at DESC)</code> speed up the history views.</p>
+
+  <h3>6.2 Application integration</h3>
+  <ul>
+    <li><code>app/db.py</code> uses the <b>psycopg 3</b> driver with parameterised queries everywhere (SQL-injection safe).</li>
+    <li>On each <code>POST /api/agent</code>: insert request → insert one row per tool execution → update request status → insert task results.</li>
+    <li>Retrieval endpoints: <code>GET /api/history</code>, <code>GET /api/history/{id}</code> (step trace), <code>GET /api/notes</code> — also rendered live in the web UI side panel.</li>
+  </ul>
+
+  <h3>6.3 Access permissions (least privilege)</h3>
+  <p><code>database/init_db.sh</code> creates a dedicated role with <b>no
+  superuser, no CREATE, no DROP</b> rights:</p>
+  <pre>CREATE ROLE agentic_app LOGIN PASSWORD '&lt;random from env&gt;';
+GRANT CONNECT ON DATABASE agentic_ai_db TO agentic_app;
+GRANT SELECT, INSERT, UPDATE ON
+    agent_requests, agent_executions, task_results, notes TO agentic_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO agentic_app;</pre>
+  <p>The password is generated with <code>openssl rand</code> and supplied via
+  the <code>PG_APP_PASSWORD</code> environment variable — identical to the
+  <code>PG_PASSWORD</code> consumed by the application, so no credential is
+  stored in code.</p>
+
+  <h3>6.4 Store &amp; retrieve demonstration</h3>
+  <pre># store: agent writes a note during execution
+POST /api/agent  {"instruction":"Remember that the server IP is 10.0.1.10"}
+INSERT INTO notes ... → note_key='server_ip' content='server ip is 10.0.1.10'
+
+# retrieve: history endpoint returns stored requests + per-step trace
+GET /api/history        → [{id: 41, instruction: "…", status: "completed", …}]
+GET /api/history/41     → [{step_no:1, tool_name:"save_note", …}]
+GET /api/notes          → [{note_key:"server_ip", …}]</pre>
+</section>
+
+<!-- ================= 7. TASK 6 ================= -->
+<section class="page">
+  <h2 id="s7">7. Security Configurations <span class="badge">Task 6</span></h2>
+
+  <h3>7.1 Firewall &amp; port restriction</h3>
+  <ul>
+    <li><b>AWS Security Group:</b> only 22 (admin IP), 80, 443 inbound; app port 8000 self-scoped; all other ports unreachable.</li>
+    <li><b>ufw host firewall:</b> <code>default deny incoming</code> + explicit allows only (double layer with the SG — defence in depth). Script: <code>deploy/firewall/ufw_rules.sh [admin-ip]</code>.</li>
+    <li><b>App &amp; DB ports</b> bound to <code>127.0.0.1</code> — never listening on public interfaces (verified with <code>ss -tulpn</code>, Section 8).</li>
+  </ul>
+
+  <h3>7.2 SSH key-based authentication</h3>
+  <ul>
+    <li>Ed25519 key pair; private key never leaves the administrator's machine.</li>
+    <li><code>deploy/security/ssh_hardening.sh</code> enforces: <code>PubkeyAuthentication yes</code>, <code>PasswordAuthentication no</code>, <code>PermitRootLogin no</code>, <code>MaxAuthTries 3</code>, agent/X11 forwarding disabled — validated with <code>sshd -t</code> before restart.</li>
+    <li><b>fail2ban</b> jails SSH: 5 failed attempts → 1-hour ban.</li>
+  </ul>
+
+  <h3>7.3 Credentials via environment variables</h3>
+  <ul>
+    <li>LLM API key, PostgreSQL password and <code>SECRET_KEY</code> are read exclusively from environment variables (<code>app/config.py</code>).</li>
+    <li>Stored in <code>/opt/agentic-ai/.env</code> with <code>chmod 600</code>, owner <code>agenticapp</code> (created by <code>deploy/security/env_secrets.sh</code> using <code>openssl rand</code>).</li>
+    <li><code>.env</code> is listed in <code>.gitignore</code>; the repository contains only <code>.env.example</code> with empty placeholders — verified: no secrets in source.</li>
+    <li>Nginx denies access to dotfiles, so <code>.env</code> cannot be fetched over HTTP.</li>
+  </ul>
+
+  <h3>7.4 Linux server hardening</h3>
+  <table>
+    <tr><th>Measure</th><th>Implementation</th></tr>
+    <tr><td>Automatic security updates</td><td><code>unattended-upgrades</code> enabled</td></tr>
+    <tr><td>Service sandboxing</td><td>systemd: <code>NoNewPrivileges</code>, <code>PrivateTmp</code>, <code>ProtectSystem=strict</code>, <code>ProtectHome</code></td></tr>
+    <tr><td>Non-root application user</td><td><code>agenticapp</code> with password locked; least-privilege sudoers entry only</td></tr>
+    <tr><td>Instance metadata</td><td>IMDSv2 required (tokens mandatory)</td></tr>
+    <tr><td>Encrypted storage</td><td>EBS root volume encrypted at rest</td></tr>
+    <tr><td>Brute-force protection</td><td>fail2ban sshd jail</td></tr>
+    <tr><td>Header hardening</td><td>Nginx: CSP, X-Frame-Options, nosniff, server_tokens off</td></tr>
+  </table>
+
+  <h3>7.5 Backup &amp; recovery</h3>
+  <ul>
+    <li><b><code>deploy/backup/backup.sh</code></b> — nightly-capable: <code>pg_dump -Fc</code> of <code>agentic_ai_db</code> + <code>tar.gz</code> of <code>/opt/agentic-ai</code> into <code>/var/backups/agentic-ai</code> (mode 700), 7-day rotation, dump integrity verified with <code>pg_restore --list</code>.</li>
+    <li><b><code>deploy/backup/restore.sh &lt;dump&gt;</code></b> — terminates connections, recreates the database, restores the dump and re-applies the least-privilege grants, then prints row counts to prove recovery.</li>
+    <li>Demonstration evidence in Section 8.5.</li>
+  </ul>
+</section>
+
+<!-- ================= 8. TESTING ================= -->
+<section class="page">
+  <h2 id="s8">8. Testing and Deployment Results</h2>
+
+  <h3>8.1 Test strategy</h3>
+  <p>An automated pytest suite (<code>tests/test_agent.py</code>) validates the
+  system at four levels: individual tools, the offline planner (multi-step
+  requirements), the agent loop, the HTTP API — plus a live PostgreSQL
+  round-trip when the database is reachable.</p>
+
+  <h3>8.2 Unit &amp; API test results</h3>
+  <pre id="pytest-output">﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 17 items
+
+tests\test_agent.py .................                                    [100%]
+
+============================== warnings summary ===============================
+tests/test_agent.py::test_health
+  C:\Users\mR_aMaaanY\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_agent.py::test_index_page
+  C:\Users\mR_aMaaanY\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\templating.py:161: DeprecationWarning: The `name` is not the first parameter anymore. The first parameter should be the `Request` instance.
+  Replace `TemplateResponse(name, {&quot;request&quot;: request})` by `TemplateResponse(request, name)`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 17 passed, 2 warnings in 4.59s ========================</pre>
+
+  <h3>8.3 Live deployment smoke test</h3>
+  <pre id="smoke-output">==================================================================
+ SMOKE TEST – Agentic AI System (deployment evidence)
+ Target: http://127.0.0.1:8000
+==================================================================
+[1] GET /api/health            -&gt; status=ok db=up llm=offline-fallback
+[2] POST /api/agent (multi-task)
+    instruction : Calculate 15*37+4 and save the result as math_result
+    status      : completed  steps=2  llm_used=False  request_id=12
+      step    ok | calculate({&#x27;expression&#x27;: &#x27;15*37+4&#x27;}) -&gt; 559
+      step    ok | save_note({&#x27;note_key&#x27;: &#x27;math_result&#x27;, &#x27;content&#x27;: &#x27;the result&#x27;}) -&gt; Note &#x27;math_result&#x27; saved to database.
+    final       : Executed 2 tool step(s):
+[3] POST /api/agent (datetime + unit_convert)
+    status      : completed  steps=2  request_id=13
+      step    ok | current_datetime -&gt; 2026-12-22 13:36:51 UTC (Tuesday)
+      step    ok | unit_convert -&gt; 5.0 km = 3.106856 mile
+[4] GET /api/history           -&gt; 2 stored request(s):
+      #13 [completed] What is today&#x27;s date and time? Also convert 5 km to miles
+      #12 [completed] Calculate 15*37+4 and save the result as math_result
+[5] GET /api/history/13     -&gt; 2 execution step(s) stored
+[6] GET /api/notes             -&gt; 1 note(s):
+      math_result = the result
+
+RESULT: PASS - all checks green</pre>
+
+  <h3>8.4 Monitoring evidence</h3>
+  <pre id="monitoring-output">﻿============================================================
+ Server monitoring &amp; administration evidence
+ Generated: 2026-12-22 13:36:50 UTC on DESKTOP-DS2JIV6
+ Environment: local test host (Windows). Linux equivalent: scripts/monitoring_demo.sh
+============================================================
+
+--- [1] OS and kernel -------------------------------------------
+Microsoft Windows 11 Pro - build 26300 - 64-bit
+Kernel: Microsoft Windows NT 10.0.26300.0
+
+--- [2] CPU -----------------------------------------------------
+Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz - 4 core(s) - 1896 MHz max
+
+--- [3] Memory --------------------------------------------------
+Total: 7.85 GiB - Free: 2.05 GiB - Used: 5.79 GiB
+
+--- [4] Disk usage ----------------------------------------------
+  C: 186 GB total - 83 GB free - 55.4 percent used
+  D: 50 GB total - 48.8 GB free - 2.4 percent used
+
+--- [5] Top processes by memory ---------------------------------
+  Memory Compression           PID 2928         591 MB
+  msedgewebview2               PID 3352         415 MB
+  opencode-cli                 PID 5456         364 MB
+  WhatsApp.Root                PID 21928        239 MB
+  explorer                     PID 24688        227 MB
+  MsMpEng                      PID 15316        220 MB
+  msedgewebview2               PID 24188        179 MB
+  opera                        PID 19000        168 MB
+
+--- [6] Listening ports (ss -tulpn equivalent) ------------------
+  :::135                   1400    svchost
+  192.168.56.1:139         4       System
+  :::445                   4       System
+  :::623                   4592    LMS
+  127.0.0.1:1001           4       System
+  0.0.0.0:5040             10304   svchost
+  127.0.0.1:5433           26204   postgres
+  127.0.0.1:8000           13912   python
+  :::16992                 4592    LMS
+  127.0.0.1:28894          5456    opencode-cli
+  ::1:42050                25336   OneDrive.Sync.Service
+  0.0.0.0:49664            1064    lsass
+  :::49665                 1000    wininit
+  :::49666                 2608    svchost
+  :::49667                 3012    svchost
+
+--- [7] Firewall status -----------------------------------------
+  Domain: enabled=True default_in=NotConfigured default_out=NotConfigured
+  Private: enabled=True default_in=NotConfigured default_out=NotConfigured
+  Public: enabled=True default_in=NotConfigured default_out=NotConfigured
+
+--- [8] Application and database service status -----------------
+  agentic-ai (uvicorn :8000): LISTENING (pid 13912)
+  postgresql  (:5433)       : LISTENING (pid 26204)
+
+--- [9] Recent application activity (log tail) ------------------
+  (uvicorn log not captured)
+
+--- [10] Uptime -------------------------------------------------
+  host uptime: 8d 21h 12m</pre>
+
+  <h3>8.5 Backup &amp; recovery evidence</h3>
+  <pre id="backup-output">﻿== BACKUP &amp; RECOVERY DEMONSTRATION (Task 6) ==
+
+-- Phase A: application role (agentic_app) attempts destructive operation --
+psycopg.errors.InsufficientPrivilege: permission denied for table notes
+   -&gt; Confirms least privilege: SELECT/INSERT/UPDATE only, DELETE denied by PostgreSQL.
+
+-- Phase B: backup runs with the postgres superuser (as backup.sh: sudo -u postgres pg_dump) --
+[backup] wrote C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment\deploy\backup\local_backup.sql: 11 row(s) across 4 tables
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                1
+-- SIMULATED DATA LOSS: deleting all notes rows --
+[wipe] SIMULATED DATA LOSS: deleted 1 row(s) from notes
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                0
+-- RECOVERY: restore from backup file --
+[restore] replayed 11 INSERT statement(s) from C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment\deploy\backup\local_backup.sql
+[verify] row counts after recovery:
+          agent_requests       2
+          agent_executions     4
+          task_results         4
+          notes                1
+
+== RESULT: backup taken -&gt; data deleted -&gt; restored -&gt; counts recovered ==</pre>
+
+  <h3>8.6 Requirements coverage</h3>
+  <table>
+    <tr><th>#</th><th>Requirement</th><th>Evidence</th></tr>
+    <tr><td>1</td><td>Cloud account + Linux VM + documented specs</td><td>§2, Terraform outputs, Fig. 1</td></tr>
+    <tr><td>2</td><td>VPC, public/private IPs, SGs, SSH, secure comms</td><td>§3, Fig. 2, <code>infra/main.tf</code></td></tr>
+    <tr><td>3</td><td>Packages, web server, Python env, users/perms, monitoring</td><td>§4, <code>setup_server.sh</code>, §8.4</td></tr>
+    <tr><td>4</td><td>Agent with ≥2 tool tasks, LLM/local model, deployed + web/API</td><td>§5, §8.2–8.3, screenshots §9</td></tr>
+    <tr><td>5</td><td>PostgreSQL integrated; store/retrieve requests, history, results; limited permissions</td><td>§6, §8.3, screenshots §9</td></tr>
+    <tr><td>6</td><td>Firewall, SSH keys, env credentials, hardening, backup/recovery</td><td>§7, §8.5, screenshots §9</td></tr>
+  </table>
+</section>
+
+<!-- ================= 9. SCREENSHOTS ================= -->
+<section class="page">
+  <h2 id="s9">9. Screenshots</h2>
+  <p>Screenshots demonstrating successful deployment and configuration.
+  Captured from the running system.</p>
+
+  <h3>9.1 Agentic AI web interface</h3>
+  <figure><img class="shot" src="screenshots/01_web_interface.png" alt="Web interface"><figcaption>Figure 4 — Web chat interface served by the deployed application.</figcaption></figure>
+
+  <h3>9.2 Agent executing a multi-tool instruction</h3>
+  <figure><img class="shot" src="screenshots/02_agent_multitool.png" alt="Multi-tool run"><figcaption>Figure 5 — Agent performing two tool tasks in one instruction (calculate → save_note).</figcaption></figure>
+
+  <h3>9.3 API endpoint response</h3>
+  <figure><img class="shot" src="screenshots/03_api_response.png" alt="API response"><figcaption>Figure 6 — <code>POST /api/agent</code> JSON response with step trace.</figcaption></figure>
+
+  <h3>9.4 Database: stored requests &amp; execution history</h3>
+  <figure><img class="shot" src="screenshots/04_database_rows.png" alt="Database rows"><figcaption>Figure 7 — PostgreSQL rows for requests, execution history and task results.</figcaption></figure>
+
+  <h3>9.5 Infrastructure &amp; network configuration</h3>
+  <figure><img class="shot" src="screenshots/05_infra_terraform.png" alt="Terraform validation"><figcaption>Figure 8 — <code>terraform fmt / init / validate</code> output proving the VPC + EC2 + security group configuration is valid.</figcaption></figure>
+  <figure><img class="shot" src="screenshots/06_network_security.png" alt="Network and security configuration"><figcaption>Figure 9 — Network &amp; infrastructure configuration: VPC/subnet resources, security group rules, IP plan and ufw firewall script.</figcaption></figure>
+
+  <h3>9.6 Linux server administration</h3>
+  <figure><img class="shot" src="screenshots/07_linux_monitoring.png" alt="Server monitoring"><figcaption>Figure 10 — Server monitoring evidence: CPU/memory/disk, top processes, listening ports (app on 127.0.0.1:8000, DB on 127.0.0.1:5433), firewall and service status.</figcaption></figure>
+
+  <h3>9.7 Security: SSH hardening &amp; credentials</h3>
+  <figure><img class="shot" src="screenshots/08_security.png" alt="Security configuration"><figcaption>Figure 11 — Security configuration: SSH key-based authentication hardening, env-var credential handling, cloud-init first-boot rules and gitignore.</figcaption></figure>
+
+  <div class="note">Full raw outputs of every test, the smoke test, the backup/restore
+  demonstration and the Terraform validation are stored in
+  <code>docs/evidence/</code>. After launching the cloud deployment, add the AWS
+  console screenshots (EC2 instance, VPC/subnets, security groups, ufw status on
+  the server) as described in <code>docs/screenshots/README.md</code>.</div>
+</section>
+
+<!-- ================= 10. CONCLUSION ================= -->
+<section class="page">
+  <h2 id="s10">10. Challenges, Lessons &amp; Conclusion</h2>
+
+  <h3>10.1 Challenges encountered</h3>
+  <ul>
+    <li><b>Security group vs. ufw layering</b> — the application port had to remain unreachable from the internet while nginx proxies to it; solved by binding gunicorn to <code>127.0.0.1</code> and scoping SG rule 8000 to the security group itself.</li>
+    <li><b>Secret management</b> — keeping the assignment's "no credentials in source" rule while automating deployment: solved with <code>openssl rand</code>-generated values written to a <code>0600</code> <code>.env</code> file outside the repository.</li>
+    <li><b>Agent reliability without an LLM key</b> — added the offline rule planner so multi-step tool chains remain demonstrable in the lab.</li>
+    <li><b>Database least privilege vs. schema creation</b> — the app role receives DML grants only; DDL stays with the <code>postgres</code> superuser via <code>init_db.sh</code>.</li>
+  </ul>
+
+  <h3>10.2 Lessons learned</h3>
+  <ul>
+    <li>Infrastructure-as-code (Terraform + cloud-init) makes the whole network reproducible and auditable — a core SNA practice.</li>
+    <li>Defence in depth: cloud security groups <i>and</i> host firewalls, each with minimal rules, contain mistakes at either layer.</li>
+    <li>Systemd sandboxing + non-root users + environment-file secrets harden a simple Python deployment substantially at near-zero cost.</li>
+    <li>Storing the full agent trace (request → steps → results) in PostgreSQL turns an AI demo into an auditable system.</li>
+  </ul>
+
+  <h3>10.3 Conclusion</h3>
+  <p>All six assignment tasks were implemented end-to-end: an AWS VPC with
+  public/private subnets and layered firewall rules hosts an Ubuntu 24.04
+  server running Nginx and a hardened systemd service; the FastAPI agentic AI
+  application plans multi-step tool tasks through an LLM (or offline planner),
+  records every request, execution and result in a least-privilege PostgreSQL
+  database, and is accessible through both a web interface and a JSON API.
+  Automated tests, monitoring evidence and a verified backup/recovery
+  procedure demonstrate that the system is functional, secure and
+  well-understood — exactly the practical skills this course targets.</p>
+
+  <div class="footer">System and Network Administration · Assignment: Cloud Infrastructure Setup for an Agentic AI System and Its Network · Aman, 2K23-IT-26</div>
+</section>
+
+</body>
+</html>

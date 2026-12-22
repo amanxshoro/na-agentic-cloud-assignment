@@ -1,0 +1,43 @@
+==========================================================================
+ PostgreSQL storage evidence (agentic_ai_db) - connected as least-privilege role
+ Connection: agentic_app@None:5433/agentic_ai_db
+==========================================================================
+
+--- SELECT current_user, current_database() -------------------------------
+ current_user = agentic_app   database = agentic_ai_db
+ PostgreSQL 19.0
+
+--- Table row counts ------------------------------------------------------
+   agent_requests       2 row(s)
+   agent_executions     4 row(s)
+   task_results         4 row(s)
+   notes                1 row(s)
+
+--- agent_requests  (every user instruction received) ---------------------
+   id session  status             llm   instruction
+   13 893aab6f completed          False What is today's date and time? Also convert 5 
+   12 beba5433 completed          False Calculate 15*37+4 and save the result as math_
+
+--- agent_executions  (agent execution history - one row per tool step) ---
+  req step tool             status  result
+   13    1 current_datetime ok      2026-12-22 13:36:51 UTC (Tuesday)
+   13    2 unit_convert     ok      5.0 km = 3.106856 mile
+   12    1 calculate        ok      559
+   12    2 save_note        ok      Note 'math_result' saved to database.
+
+--- task_results  (results of successful tool tasks) ----------------------
+ req  13 | unit_convert   | 5.0 km = 3.106856 mile
+ req  13 | current_datetime | 2026-12-22 13:36:51 UTC (Tuesday)
+ req  12 | save_note      | Note 'math_result' saved to database.
+ req  12 | calculate      | 559
+
+--- notes  (written / read by the save_note & read_note agent tools) ------
+ math_result                      = the result
+                                    updated 2026-12-22 18:36:50.676922+05:00
+
+--- Least-privilege check (role privileges from information_schema) -------
+ agent_executions     -> INSERT, SELECT, UPDATE
+ agent_requests       -> INSERT, SELECT, UPDATE
+ notes                -> INSERT, SELECT, UPDATE
+ task_results         -> INSERT, SELECT, UPDATE
+ (no DELETE / TRUNCATE / CREATE rights for this role)

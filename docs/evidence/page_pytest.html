@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>Automated Test Suite Results</title>
+<style>
+  body { font-family: Consolas, 'Courier New', monospace; background:#0f172a; color:#d7e2f5;
+         margin:0; padding:24px 28px; }
+  h1 { font-family:'Segoe UI',Arial,sans-serif; font-size:19px; color:#58a6ff; margin:0 0 4px; }
+  .sub { font-family:'Segoe UI',Arial,sans-serif; color:#8b949e; font-size:13px; margin-bottom:16px; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px;
+         font-size:12.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word;
+         margin:0; }
+  .badge { display:inline-block; background:#238636; color:#fff; font-size:11px;
+            border-radius:4px; padding:2px 8px; margin-left:8px; font-family:'Segoe UI',Arial,sans-serif; }
+</style></head>
+<body>
+  <h1>Automated Test Suite Results<span class="badge">VERIFIED OUTPUT</span></h1>
+  <div class="sub">17 tests: tools, offline planner, agent loop, web API, live PostgreSQL</div>
+  <pre>﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collected 17 items
+
+tests\test_agent.py .................                                    [100%]
+
+============================== warnings summary ===============================
+tests/test_agent.py::test_health
+  C:\Users\mR_aMaaanY\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_agent.py::test_index_page
+  C:\Users\mR_aMaaanY\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\templating.py:161: DeprecationWarning: The `name` is not the first parameter anymore. The first parameter should be the `Request` instance.
+  Replace `TemplateResponse(name, {&quot;request&quot;: request})` by `TemplateResponse(request, name)`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 17 passed, 2 warnings in 4.59s ========================</pre>
+</body></html>

@@ -1,0 +1,23 @@
+==================================================================
+ SMOKE TEST – Agentic AI System (deployment evidence)
+ Target: http://127.0.0.1:8000
+==================================================================
+[1] GET /api/health            -> status=ok db=up llm=offline-fallback
+[2] POST /api/agent (multi-task)
+    instruction : Calculate 15*37+4 and save the result as math_result
+    status      : completed  steps=2  llm_used=False  request_id=12
+      step    ok | calculate({'expression': '15*37+4'}) -> 559
+      step    ok | save_note({'note_key': 'math_result', 'content': 'the result'}) -> Note 'math_result' saved to database.
+    final       : Executed 2 tool step(s):
+[3] POST /api/agent (datetime + unit_convert)
+    status      : completed  steps=2  request_id=13
+      step    ok | current_datetime -> 2026-12-22 13:36:51 UTC (Tuesday)
+      step    ok | unit_convert -> 5.0 km = 3.106856 mile
+[4] GET /api/history           -> 2 stored request(s):
+      #13 [completed] What is today's date and time? Also convert 5 km to miles
+      #12 [completed] Calculate 15*37+4 and save the result as math_result
+[5] GET /api/history/13     -> 2 execution step(s) stored
+[6] GET /api/notes             -> 1 note(s):
+      math_result = the result
+
+RESULT: PASS - all checks green

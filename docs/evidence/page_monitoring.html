@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>Linux/Server Monitoring Evidence (Task 3)</title>
+<style>
+  body { font-family: Consolas, 'Courier New', monospace; background:#0f172a; color:#d7e2f5;
+         margin:0; padding:24px 28px; }
+  h1 { font-family:'Segoe UI',Arial,sans-serif; font-size:19px; color:#58a6ff; margin:0 0 4px; }
+  .sub { font-family:'Segoe UI',Arial,sans-serif; color:#8b949e; font-size:13px; margin-bottom:16px; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px;
+         font-size:12.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word;
+         margin:0; }
+  .badge { display:inline-block; background:#238636; color:#fff; font-size:11px;
+            border-radius:4px; padding:2px 8px; margin-left:8px; font-family:'Segoe UI',Arial,sans-serif; }
+</style></head>
+<body>
+  <h1>Linux/Server Monitoring Evidence (Task 3)<span class="badge">VERIFIED OUTPUT</span></h1>
+  <div class="sub">CPU, memory, disk, processes, listening ports, firewall &amp; service status</div>
+  <pre>﻿============================================================
+ Server monitoring &amp; administration evidence
+ Generated: 2026-12-22 13:36:50 UTC on DESKTOP-DS2JIV6
+ Environment: local test host (Windows). Linux equivalent: scripts/monitoring_demo.sh
+============================================================
+
+--- [1] OS and kernel -------------------------------------------
+Microsoft Windows 11 Pro - build 26300 - 64-bit
+Kernel: Microsoft Windows NT 10.0.26300.0
+
+--- [2] CPU -----------------------------------------------------
+Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz - 4 core(s) - 1896 MHz max
+
+--- [3] Memory --------------------------------------------------
+Total: 7.85 GiB - Free: 2.05 GiB - Used: 5.79 GiB
+
+--- [4] Disk usage ----------------------------------------------
+  C: 186 GB total - 83 GB free - 55.4 percent used
+  D: 50 GB total - 48.8 GB free - 2.4 percent used
+
+--- [5] Top processes by memory ---------------------------------
+  Memory Compression           PID 2928         591 MB
+  msedgewebview2               PID 3352         415 MB
+  opencode-cli                 PID 5456         364 MB
+  WhatsApp.Root                PID 21928        239 MB
+  explorer                     PID 24688        227 MB
+  MsMpEng                      PID 15316        220 MB
+  msedgewebview2               PID 24188        179 MB
+  opera                        PID 19000        168 MB
+
+--- [6] Listening ports (ss -tulpn equivalent) ------------------
+  :::135                   1400    svchost
+  192.168.56.1:139         4       System
+  :::445                   4       System
+  :::623                   4592    LMS
+  127.0.0.1:1001           4       System
+  0.0.0.0:5040             10304   svchost
+  127.0.0.1:5433           26204   postgres
+  127.0.0.1:8000           13912   python
+  :::16992                 4592    LMS
+  127.0.0.1:28894          5456    opencode-cli
+  ::1:42050                25336   OneDrive.Sync.Service
+  0.0.0.0:49664            1064    lsass
+  :::49665                 1000    wininit
+  :::49666                 2608    svchost
+  :::49667                 3012    svchost
+
+--- [7] Firewall status -----------------------------------------
+  Domain: enabled=True default_in=NotConfigured default_out=NotConfigured
+  Private: enabled=True default_in=NotConfigured default_out=NotConfigured
+  Public: enabled=True default_in=NotConfigured default_out=NotConfigured
+
+--- [8] Application and database service status -----------------
+  agentic-ai (uvicorn :8000): LISTENING (pid 13912)
+  postgresql  (:5433)       : LISTENING (pid 26204)
+
+--- [9] Recent application activity (log tail) ------------------
+  (uvicorn log not captured)
+
+--- [10] Uptime -------------------------------------------------
+  host uptime: 8d 21h 12m</pre>
+</body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>PostgreSQL Storage Evidence (Task 5)</title>
+<style>
+  body { font-family: Consolas, 'Courier New', monospace; background:#0f172a; color:#d7e2f5;
+         margin:0; padding:24px 28px; }
+  h1 { font-family:'Segoe UI',Arial,sans-serif; font-size:19px; color:#58a6ff; margin:0 0 4px; }
+  .sub { font-family:'Segoe UI',Arial,sans-serif; color:#8b949e; font-size:13px; margin-bottom:16px; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px;
+         font-size:12.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word;
+         margin:0; }
+  .badge { display:inline-block; background:#238636; color:#fff; font-size:11px;
+            border-radius:4px; padding:2px 8px; margin-left:8px; font-family:'Segoe UI',Arial,sans-serif; }
+</style></head>
+<body>
+  <h1>PostgreSQL Storage Evidence (Task 5)<span class="badge">VERIFIED OUTPUT</span></h1>
+  <div class="sub">Stored requests, agent execution history, task results &amp; least-privilege grants</div>
+  <pre>==========================================================================
+ PostgreSQL storage evidence (agentic_ai_db) - connected as least-privilege role
+ Connection: agentic_app@None:5433/agentic_ai_db
+==========================================================================
+
+--- SELECT current_user, current_database() -------------------------------
+ current_user = agentic_app   database = agentic_ai_db
+ PostgreSQL 19.0
+
+--- Table row counts ------------------------------------------------------
+   agent_requests       2 row(s)
+   agent_executions     4 row(s)
+   task_results         4 row(s)
+   notes                1 row(s)
+
+--- agent_requests  (every user instruction received) ---------------------
+   id session  status             llm   instruction
+   13 893aab6f completed          False What is today&#x27;s date and time? Also convert 5 
+   12 beba5433 completed          False Calculate 15*37+4 and save the result as math_
+
+--- agent_executions  (agent execution history - one row per tool step) ---
+  req step tool             status  result
+   13    1 current_datetime ok      2026-12-22 13:36:51 UTC (Tuesday)
+   13    2 unit_convert     ok      5.0 km = 3.106856 mile
+   12    1 calculate        ok      559
+   12    2 save_note        ok      Note &#x27;math_result&#x27; saved to database.
+
+--- task_results  (results of successful tool tasks) ----------------------
+ req  13 | unit_convert   | 5.0 km = 3.106856 mile
+ req  13 | current_datetime | 2026-12-22 13:36:51 UTC (Tuesday)
+ req  12 | save_note      | Note &#x27;math_result&#x27; saved to database.
+ req  12 | calculate      | 559
+
+--- notes  (written / read by the save_note &amp; read_note agent tools) ------
+ math_result                      = the result
+                                    updated 2026-12-22 18:36:50.676922+05:00
+
+--- Least-privilege check (role privileges from information_schema) -------
+ agent_executions     -&gt; INSERT, SELECT, UPDATE
+ agent_requests       -&gt; INSERT, SELECT, UPDATE
+ notes                -&gt; INSERT, SELECT, UPDATE
+ task_results         -&gt; INSERT, SELECT, UPDATE
+ (no DELETE / TRUNCATE / CREATE rights for this role)</pre>
+</body></html>

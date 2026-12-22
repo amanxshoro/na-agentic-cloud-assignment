@@ -1,0 +1,28 @@
+# Secrets – never commit
+.env
+*.pem
+*.key
+id_rsa*
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+crash.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs & runtime data
+*.log
+logs/
+var/
+
+# Regenerated backup artifacts (data, not source)
+deploy/backup/*.sql
+
+# OS
+.DS_Store
+Thumbs.db

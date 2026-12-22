@@ -1,0 +1,34 @@
+GITHUB REPOSITORY LINK
+======================
+
+Assignment : Cloud Infrastructure Setup for an Agentic AI System and Its Network
+Course     : System and Network Administration (SNA) - BSIT Part IV
+Student    : Aman, Roll No. 2K23-IT-26
+
+Repository URL: <REPLACE THIS LINE AFTER PUSHING - see steps below>
+
+
+HOW TO PUBLISH (about 2 minutes, run in PowerShell)
+---------------------------------------------------
+1. Open https://github.com/new in your browser
+   - Repository name: sna-agentic-cloud-assignment
+   - Select: Public
+   - Do NOT tick "Add a README file"
+   - Click "Create repository"
+
+2. Open PowerShell and run (copy-paste as-is, replace <your-username>):
+
+     cd "C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment"
+     git config user.name "Aman"
+     git config user.email "<your-email>@users.noreply.github.com"
+     git commit -m "SNA assignment: cloud infrastructure for an agentic AI system"
+     git branch -M main
+     git remote add origin https://github.com/<your-username>/sna-agentic-cloud-assignment.git
+     git push -u origin main
+
+   (If git asks for credentials: a browser window opens - sign in to GitHub.)
+
+3. Copy the repository URL (https://github.com/<your-username>/sna-agentic-cloud-assignment)
+   and REPLACE the placeholder line at the top of this file.
+
+4. Submit this file together with docs\TECHNICAL_REPORT.pdf.

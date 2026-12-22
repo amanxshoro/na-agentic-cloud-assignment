@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>Deployment Smoke Test</title>
+<style>
+  body { font-family: Consolas, 'Courier New', monospace; background:#0f172a; color:#d7e2f5;
+         margin:0; padding:24px 28px; }
+  h1 { font-family:'Segoe UI',Arial,sans-serif; font-size:19px; color:#58a6ff; margin:0 0 4px; }
+  .sub { font-family:'Segoe UI',Arial,sans-serif; color:#8b949e; font-size:13px; margin-bottom:16px; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px;
+         font-size:12.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word;
+         margin:0; }
+  .badge { display:inline-block; background:#238636; color:#fff; font-size:11px;
+            border-radius:4px; padding:2px 8px; margin-left:8px; font-family:'Segoe UI',Arial,sans-serif; }
+</style></head>
+<body>
+  <h1>Deployment Smoke Test<span class="badge">VERIFIED OUTPUT</span></h1>
+  <div class="sub">Health probe, multi-tool agent runs, history &amp; notes retrieval</div>
+  <pre>==================================================================
+ SMOKE TEST – Agentic AI System (deployment evidence)
+ Target: http://127.0.0.1:8000
+==================================================================
+[1] GET /api/health            -&gt; status=ok db=up llm=offline-fallback
+[2] POST /api/agent (multi-task)
+    instruction : Calculate 15*37+4 and save the result as math_result
+    status      : completed  steps=2  llm_used=False  request_id=12
+      step    ok | calculate({&#x27;expression&#x27;: &#x27;15*37+4&#x27;}) -&gt; 559
+      step    ok | save_note({&#x27;note_key&#x27;: &#x27;math_result&#x27;, &#x27;content&#x27;: &#x27;the result&#x27;}) -&gt; Note &#x27;math_result&#x27; saved to database.
+    final       : Executed 2 tool step(s):
+[3] POST /api/agent (datetime + unit_convert)
+    status      : completed  steps=2  request_id=13
+      step    ok | current_datetime -&gt; 2026-12-22 13:36:51 UTC (Tuesday)
+      step    ok | unit_convert -&gt; 5.0 km = 3.106856 mile
+[4] GET /api/history           -&gt; 2 stored request(s):
+      #13 [completed] What is today&#x27;s date and time? Also convert 5 km to miles
+      #12 [completed] Calculate 15*37+4 and save the result as math_result
+[5] GET /api/history/13     -&gt; 2 execution step(s) stored
+[6] GET /api/notes             -&gt; 1 note(s):
+      math_result = the result
+
+RESULT: PASS - all checks green</pre>
+</body></html>

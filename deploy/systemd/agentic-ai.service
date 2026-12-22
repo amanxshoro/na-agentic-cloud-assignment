@@ -1,0 +1,29 @@
+# ============================================================================
+# /etc/systemd/system/agentic-ai.service
+# Runs the Agentic AI application under a dedicated unprivileged user.
+# Secrets come from /opt/agentic-ai/.env (chmod 600, owner agenticapp).
+# ============================================================================
+[Unit]
+Description=Agentic AI System (SNA Assignment)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=agenticapp
+Group=agenticapp
+WorkingDirectory=/opt/agentic-ai/app
+EnvironmentFile=/opt/agentic-ai/.env
+ExecStart=/opt/agentic-ai/venv/bin/gunicorn -w 2 -k uvicorn.workers.UvicornWorker main:app --bind 127.0.0.1:8000 --access-logfile /var/log/agentic-ai/access.log --error-logfile /var/log/agentic-ai/error.log
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/agentic-ai
+
+[Install]
+WantedBy=multi-user.target

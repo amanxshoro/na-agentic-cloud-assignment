@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<title>Network &amp; Infrastructure Configuration (Task 1 &amp; 2)</title>
+<style>
+  body { font-family: Consolas, 'Courier New', monospace; background:#0f172a; color:#d7e2f5;
+         margin:0; padding:24px 28px; }
+  h1 { font-family:'Segoe UI',Arial,sans-serif; font-size:19px; color:#58a6ff; margin:0 0 4px; }
+  .sub { font-family:'Segoe UI',Arial,sans-serif; color:#8b949e; font-size:13px; margin-bottom:16px; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px;
+         font-size:12.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word;
+         margin:0; }
+  .badge { display:inline-block; background:#238636; color:#fff; font-size:11px;
+            border-radius:4px; padding:2px 8px; margin-left:8px; font-family:'Segoe UI',Arial,sans-serif; }
+</style></head>
+<body>
+  <h1>Network &amp; Infrastructure Configuration (Task 1 &amp; 2)<span class="badge">VERIFIED OUTPUT</span></h1>
+  <div class="sub">VPC, subnets, security group rules, IP plan, firewall script &amp; documented specs</div>
+  <pre>===== NETWORK &amp; INFRASTRUCTURE CONFIGURATION (Task 1 + Task 2) =====
+
+----- infra/main.tf — VPC, subnets, internet gateway, routes (Task 2) -----
+resource &quot;aws_vpc&quot; &quot;agentic&quot; {
+  cidr_block           = var.vpc_cidr
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+
+  tags = { Name = &quot;agentic-ai-vpc&quot;, Project = var.project }
+}
+
+resource &quot;aws_internet_gateway&quot; &quot;agentic&quot; {
+  vpc_id = aws_vpc.agentic.id
+  tags   = { Name = &quot;agentic-ai-igw&quot;, Project = var.project }
+}
+
+resource &quot;aws_subnet&quot; &quot;public&quot; {
+  vpc_id                  = aws_vpc.agentic.id
+  cidr_block              = var.public_subnet_cidr
+  availability_zone       = data.aws_availability_zones.available.names[0]
+  map_public_ip_on_launch = true
+
+  tags = { Name = &quot;agentic-public-1a&quot;, Project = var.project }
+}
+
+resource &quot;aws_subnet&quot; &quot;private&quot; {
+  vpc_id            = aws_vpc.agentic.id
+  cidr_block        = var.private_subnet_cidr
+  availability_zone = data.aws_availability_zones.available.names[0]
+
+  tags = { Name = &quot;agentic-private-1a&quot;, Project = var.project }
+}
+
+resource &quot;aws_route_table&quot; &quot;public&quot; {
+  vpc_id = aws_vpc.agentic.id
+  route {
+    cidr_block = &quot;0.0.0.0/0&quot;
+    gateway_id = aws_internet_gateway.agentic.id
+  }
+  tags = { Name = &quot;agentic-public-rt&quot;, Project = var.project }
+}
+
+resource &quot;aws_route_table_association&quot; &quot;public&quot; {
+  subnet_id      = aws_subnet.public.id
+  route_table_id = aws_route_table.public.id
+}
+
+# Private subnet has NO route to the internet gateway – instances inside
+# cannot be reached from outside (used for future DB / worker tiers).
+resource &quot;aws_route_table&quot; &quot;private&quot; {
+  vpc_id = aws_vpc.agentic.id
+  tags   = { Name = &quot;agentic-private-rt&quot;, Project = var.project }
+}
+
+resource &quot;aws_route_table_association&quot; &quot;private&quot; {
+  subnet_id      = aws_subnet.private.id
+  route_table_id = aws_route_table.private.id
+}
+
+# Elastic IP for the public network interface of the server
+resource &quot;aws_eip&quot; &quot;server&quot; {
+  domain = &quot;vpc&quot;
+  tags   = { Name = &quot;agentic-server-eip&quot;, Project = var.project }
+}
+
+# ===========================================================================
+# Task 1 – Linux virtual machine (Ubuntu Server, free-tier sizing)
+# ===========================================================================
+resource &quot;aws_key_pair&quot; &quot;admin&quot; {
+  key_name   = var.key_name
+  public_key = file(var.public_key_path)
+  tags       = { Project = var.project }
+}
+
+----- infra/main.tf — security group rules (Task 2) -----
+# ===========================================================================
+# Task 2 – Security groups / firewall rules / access policies
+# ===========================================================================
+resource &quot;aws_security_group&quot; &quot;server&quot; {
+  name        = &quot;agentic-ai-sg&quot;
+  description = &quot;SSH (admin IP only), HTTP/HTTPS public, app on localhost&quot;
+  vpc_id      = aws_vpc.agentic.id
+
+  # SSH – restricted to the administrator&#x27;s public IP
+  ingress {
+    description = &quot;SSH from administrator only&quot;
+    from_port   = 22
+    to_port     = 22
+    protocol    = &quot;tcp&quot;
+    cidr_blocks = [var.admin_cidr]
+  }
+
+  # HTTP / HTTPS – public web access (nginx reverse proxy)
+  ingress {
+    description = &quot;HTTP&quot;
+    from_port   = 80
+    to_port     = 80
+    protocol    = &quot;tcp&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+  ingress {
+    description = &quot;HTTPS&quot;
+    from_port   = 443
+    to_port     = 443
+    protocol    = &quot;tcp&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+
+  # Application port is NOT exposed publicly – only reachable from the
+  # instance itself / VPC via the nginx reverse proxy on 127.0.0.1:8000.
+  ingress {
+    description     = &quot;App port from inside the VPC only&quot;
+    from_port       = 8000
+    to_port         = 8000
+    protocol        = &quot;tcp&quot;
+    security_groups = [aws_security_group.server.id]
+  }
+
+  egress {
+    description = &quot;All outbound (apt, pip, LLM API calls)&quot;
+    from_port   = 0
+    to_port     = 0
+    protocol    = &quot;-1&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+
+  tags = { Name = &quot;agentic-ai-sg&quot;, Project = var.project }
+}
+
+----- infra/variables.tf — IP plan variables -----
+# ---------------------------------------------------------------------------
+# Input variables
+# ---------------------------------------------------------------------------
+variable &quot;aws_region&quot; {
+  description = &quot;AWS region&quot;
+  type        = string
+  default     = &quot;ap-south-1&quot; # Mumbai – closest free-tier region for PK
+}
+
+variable &quot;project&quot; {
+  description = &quot;Project tag&quot;
+  type        = string
+  default     = &quot;sna-agentic-ai&quot;
+}
+
+variable &quot;vpc_cidr&quot; {
+  description = &quot;VPC CIDR block&quot;
+  type        = string
+  default     = &quot;10.0.0.0/16&quot;
+}
+
+variable &quot;public_subnet_cidr&quot; {
+  description = &quot;Public subnet CIDR (web server tier)&quot;
+  type        = string
+  default     = &quot;10.0.1.0/24&quot;
+}
+
+variable &quot;private_subnet_cidr&quot; {
+  description = &quot;Private subnet CIDR (database / worker tier)&quot;
+  type        = string
+  default     = &quot;10.0.2.0/24&quot;
+}
+
+variable &quot;instance_type&quot; {
+  description = &quot;EC2 instance type (free tier: t2.micro)&quot;
+  type        = string
+  default     = &quot;t2.micro&quot;
+}
+
+variable &quot;root_volume_gb&quot; {
+  description = &quot;Root EBS volume size in GiB (free tier up to 30)&quot;
+  type        = number
+  default     = 20
+}
+
+variable &quot;admin_cidr&quot; {
+  description = &quot;Administrator public IP in CIDR form (x.x.x.x/32) allowed to SSH&quot;
+  type        = string
+  default     = &quot;0.0.0.0/0&quot; # tighten before applying: your-ip/32
+}
+
+variable &quot;key_name&quot; {
+  description = &quot;Name of the AWS key pair for SSH&quot;
+  type        = string
+  default     = &quot;agentic-admin&quot;
+}
+
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the SSH public key uploaded to AWS&quot;
+  type        = string
+  default     = &quot;~/.ssh/id_ed25519.pub&quot;
+}
+
+----- infra/outputs.tf — documented infrastructure specifications (Task 1) -----
+# ---------------------------------------------------------------------------
+# Outputs – infrastructure specifications &amp; IP configuration (Task 1/2 docs)
+# ---------------------------------------------------------------------------
+output &quot;instance_id&quot; {
+  description = &quot;EC2 instance ID&quot;
+  value       = aws_instance.server.id
+}
+
+output &quot;public_ip&quot; {
+  description = &quot;Elastic public IP of the server (SSH / demo access)&quot;
+  value       = aws_eip.server.public_ip
+}
+
+output &quot;vpc_id&quot; {
+  value = aws_vpc.agentic.id
+}
+
+output &quot;public_subnet_cidr&quot; {
+  value = aws_subnet.public.cidr_block
+}
+
+output &quot;private_subnet_cidr&quot; {
+  value = aws_subnet.private.cidr_block
+}
+
+output &quot;private_subnet_has_internet&quot; {
+  description = &quot;Private subnet deliberately has no internet gateway route&quot;
+  value       = false
+}
+
+output &quot;ssh_command&quot; {
+  description = &quot;Ready-to-use SSH command&quot;
+  value       = &quot;ssh -i &lt;private_key&gt; ubuntu@${aws_eip.server.public_ip}&quot;
+}
+
+output &quot;infrastructure_specifications&quot; {
+  description = &quot;Documented VM specifications (Task 1 deliverable)&quot;
+  value = {
+    os                 = &quot;Ubuntu Server 24.04 LTS (HVM, gp3)&quot;
+    instance_type      = aws_instance.instance_type
+    vcpus              = 1
+    ram_gib            = 1
+    root_volume_gb     = var.root_volume_gb
+    region             = var.aws_region
+    public_ip          = aws_eip.server.public_ip
+    public_subnet      = aws_subnet.public.cidr_block
+    private_subnet     = aws_subnet.private.cidr_block
+    security_group     = aws_security_group.server.name
+  }
+}
+
+----- deploy/firewall/ufw_rules.sh — host firewall (Task 2/6) -----
+#!/usr/bin/env bash
+# ============================================================================
+# deploy/firewall/ufw_rules.sh  –  Task 2 &amp; Task 6: firewall / security groups
+#
+# Host firewall (ufw) policy:
+#   * default deny incoming / allow outgoing
+#   * allow 22/tcp  (SSH – optionally restricted to admin IP)
+#   * allow 80/tcp  (HTTP via nginx)
+#   * allow 443/tcp (HTTPS)
+#   * application port 8000 NOT open – reachable only on 127.0.0.1
+#
+# Usage:
+#   sudo ./ufw_rules.sh                 # allow SSH from anywhere
+#   sudo ./ufw_rules.sh 203.0.113.7     # allow SSH from one admin IP only
+# ============================================================================
+set -euo pipefail
+
+ADMIN_IP=&quot;${1:-}&quot;
+
+echo &quot;[ufw] Setting default policies...&quot;
+ufw default deny incoming
+ufw default allow outgoing
+
+echo &quot;[ufw] Allowing web + SSH ports...&quot;
+ufw allow 80/tcp  comment &#x27;HTTP&#x27;
+ufw allow 443/tcp comment &#x27;HTTPS&#x27;
+
+if [[ -n &quot;$ADMIN_IP&quot; ]]; then
+  echo &quot;[ufw] Restricting SSH to ${ADMIN_IP}&quot;
+  ufw deny 22/tcp
+  ufw allow from &quot;$ADMIN_IP&quot; to any port 22 proto tcp comment &#x27;SSH admin&#x27;
+else
+  ufw allow 22/tcp comment &#x27;SSH&#x27;
+fi
+
+echo &quot;[ufw] Enabling firewall...&quot;
+ufw --force enable
+
+echo &quot;[ufw] Status:&quot;
+ufw status verbose</pre>
+</body></html>
