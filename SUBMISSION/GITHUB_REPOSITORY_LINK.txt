@@ -5,30 +5,35 @@ Assignment : Cloud Infrastructure Setup for an Agentic AI System and Its Network
 Course     : System and Network Administration (SNA) - BSIT Part IV
 Student    : Aman, Roll No. 2K23-IT-26
 
-Repository URL: <REPLACE THIS LINE AFTER PUSHING - see steps below>
+
+Repository URL: https://github.com/amanxshoro/sna-agentic-cloud-assignment
 
 
-HOW TO PUBLISH (about 2 minutes, run in PowerShell)
----------------------------------------------------
-1. Open https://github.com/new in your browser
-   - Repository name: sna-agentic-cloud-assignment
-   - Select: Public
-   - Do NOT tick "Add a README file"
-   - Click "Create repository"
+HOW THE CODE WAS PUBLISHED
+--------------------------
+1. Repository created on GitHub as a PUBLIC repository (no ZIP file used,
+   as required by the instructor - only the repository link is shared).
+2. All source code, infrastructure (Terraform), deployment scripts, tests,
+   technical report and screenshots were committed and pushed with git:
 
-2. Open PowerShell and run (copy-paste as-is, replace <your-username>):
-
-     cd "C:\Users\mR_aMaaanY\OneDrive\Documents\Default Project\sna-agentic-cloud-assignment"
-     git config user.name "Aman"
-     git config user.email "<your-email>@users.noreply.github.com"
-     git commit -m "SNA assignment: cloud infrastructure for an agentic AI system"
+     git init
+     git add -A
+     git commit -m "SNA assignment: cloud infrastructure setup for an agentic AI system and its network"
      git branch -M main
-     git remote add origin https://github.com/<your-username>/sna-agentic-cloud-assignment.git
+     git remote add origin https://github.com/amanxshoro/sna-agentic-cloud-assignment.git
      git push -u origin main
 
-   (If git asks for credentials: a browser window opens - sign in to GitHub.)
+3. No secrets are committed: .env is git-ignored, .env.example contains
+   empty placeholders, and all database/cloud passwords exist only on the
+   server (environment variables, chmod 600).
 
-3. Copy the repository URL (https://github.com/<your-username>/sna-agentic-cloud-assignment)
-   and REPLACE the placeholder line at the top of this file.
-
-4. Submit this file together with docs\TECHNICAL_REPORT.pdf.
+Contents of the repository
+--------------------------
+  app/          Agentic AI application (FastAPI, 6 tools, LLM + offline planner)
+  database/     PostgreSQL schema + least-privilege role setup (Task 5)
+  infra/        Terraform: VPC, subnets, security groups, Ubuntu VM (Tasks 1-2)
+  deploy/       cloud-init, nginx, systemd, ufw, SSH hardening, backup (Task 6)
+  scripts/      server setup, monitoring, smoke test, evidence generators
+  tests/        17 automated tests (all passing)
+  docs/         Technical report (PDF), screenshots, raw test evidence
+  SUBMISSION/   This file
